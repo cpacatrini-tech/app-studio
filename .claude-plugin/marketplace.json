@@ -1,0 +1,11 @@
+{
+  "name": "cpacatrini-tech",
+  "owner": { "name": "Paul Acatrini" },
+  "plugins": [
+    {
+      "name": "app-studio",
+      "source": "./",
+      "description": "Construiește aplicații web pentru telefon pe serverul Cult Research, dintr-un șablon testat, cu deploy automat din GitHub."
+    }
+  ]
+}

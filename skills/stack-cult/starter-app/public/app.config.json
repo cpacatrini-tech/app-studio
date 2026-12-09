@@ -1,0 +1,57 @@
+{
+  "app": {
+    "slug": "exemplu",
+    "name": "Jurnal de exemplu",
+    "intro": "O aplicație de probă: arată toate tipurile de câmpuri pe care le poate avea un formular.",
+    "add_label": "Ce vrei să notezi?"
+  },
+  "auth": { "mode": "code" },
+  "consent": {
+    "version": "1",
+    "title": "Înainte să începi",
+    "text": "Această aplicație face parte dintr-un studiu realizat de Cult Research. Notezi aici, în cuvintele tale, câteva momente din zilele tale.\n\nDatele tale sunt păstrate pe serverul Cult Research din România. Apari în date doar sub un pseudonim (de exemplu P0012). Rezultatele se prezintă doar agregat, fără să poți fi identificat(ă).\n\nPoți retrage acordul oricând, din „Datele mele”. Tot de acolo poți descărca sau șterge definitiv tot ce ai trimis.\n\nPentru întrebări: contact@cultresearch.ro.",
+    "checkbox_label": "Am citit informațiile de mai sus și sunt de acord să particip."
+  },
+  "entry_types": [
+    {
+      "id": "moment",
+      "label": "Un moment",
+      "icon": "📝",
+      "description": "Ce s-a întâmplat, pe scurt",
+      "fields": [
+        { "id": "cand", "label": "Când?", "type": "datetime", "required": true },
+        { "id": "ce", "label": "Ce s-a întâmplat?", "type": "longtext", "required": true, "placeholder": "Câteva cuvinte sunt de ajuns" },
+        { "id": "cu_cine", "label": "Cu cine erai?", "type": "choice", "required": true,
+          "options": [
+            { "value": 1, "label": "Singur(ă)" },
+            { "value": 2, "label": "Cu familia" },
+            { "value": 3, "label": "Cu prieteni" },
+            { "value": 4, "label": "Cu colegi" }
+          ] },
+        { "id": "stare", "label": "Cum te-ai simțit?", "type": "scale", "min": 1, "max": 5,
+          "scale_labels": { "1": "Foarte rău", "5": "Foarte bine" } },
+        { "id": "foto", "label": "O fotografie, dacă vrei", "type": "photo", "max_photos": 2 }
+      ]
+    },
+    {
+      "id": "zi",
+      "label": "Bilanțul zilei",
+      "icon": "🌙",
+      "description": "Seara, un minut",
+      "fields": [
+        { "id": "data", "label": "Ziua", "type": "date", "required": true },
+        { "id": "surse", "label": "De unde ai aflat lucruri noi azi?", "type": "multi",
+          "options": [
+            { "value": "tv", "label": "Televizor" },
+            { "value": "social", "label": "Rețele sociale" },
+            { "value": "oameni", "label": "Discuții cu alții" },
+            { "value": "presa", "label": "Presă online" }
+          ] },
+        { "id": "ore_ecran", "label": "Cam câte ore ai stat pe telefon?", "type": "number", "min": 0, "max": 24, "step": 0.5 },
+        { "id": "a_fost_obisnuita", "label": "A fost o zi obișnuită?", "type": "boolean" },
+        { "id": "nota", "label": "Altceva de adăugat?", "type": "text" }
+      ]
+    }
+  ],
+  "ai": { "enabled": false }
+}
