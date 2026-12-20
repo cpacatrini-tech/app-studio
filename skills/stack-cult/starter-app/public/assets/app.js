@@ -271,6 +271,33 @@ function summary(entry) {
   return '';
 }
 
+function studyPeriod() {
+  const p = S.cfg.app && S.cfg.app.period;
+  if (!p || !p.start || !p.end) return null;
+  const d = (s) => { const [y, m, z] = s.split('-').map(Number); return new Date(y, m - 1, z); };
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const start = d(p.start), end = d(p.end);
+  return { day: Math.round((today - start) / 864e5) + 1, total: Math.round((end - start) / 864e5) + 1, start, end };
+}
+
+function periodCard(items) {
+  const p = studyPeriod();
+  const counts = S.cfg.entry_types.map((t) => [t, items.filter((e) => e.type === t.id).length]).filter(([, n]) => n);
+  // count_label: ["masă", "mese"] dă „1 masă, 3 mese”; fără el, „3 × Eticheta”.
+  const say = (t, n) => (Array.isArray(t.count_label) ? `${n} ${n === 1 ? t.count_label[0] : t.count_label[1]}` : `${n} × ${t.label.toLowerCase()}`);
+  const tally = counts.length ? 'Ai notat până acum: ' + counts.map(([t, n]) => say(t, n)).join(', ') : 'Încă nu ai notat nimic.';
+  if (!p) return el('p', { class: 'intro', text: tally });
+  const fmt = (x) => x.toLocaleDateString('ro-RO', { day: 'numeric', month: 'long' });
+  let title, pct;
+  if (p.day < 1) { title = `Jurnalul începe pe ${fmt(p.start)}.`; pct = 0; }
+  else if (p.day > p.total) { title = 'Perioada jurnalului s-a încheiat. Mulțumim!'; pct = 100; }
+  else { title = `Ziua ${p.day} din ${p.total}`; pct = Math.round(p.day / p.total * 100); }
+  return el('div', { class: 'perioada' },
+    el('strong', { text: title }),
+    el('div', { class: 'bara-progres', role: 'progressbar', 'aria-valuenow': String(pct), 'aria-valuemin': '0', 'aria-valuemax': '100' }, el('i', { 'data-w': String(pct) })),
+    el('small', { text: `${fmt(p.start)} – ${fmt(p.end)} · ${tally}` }));
+}
+
 async function showHome() {
   S.view = 'home';
   const pending = queue();
@@ -292,8 +319,16 @@ async function showHome() {
   const buttons = S.cfg.entry_types.map((t) => el('button', { class: 'tip-nou', onclick: () => showForm(t) },
     t.icon ? el('span', { class: 'icon', text: t.icon }) : null,
     el('span', {}, el('strong', { text: t.label }), t.description ? el('small', { text: t.description }) : null)));
+  const card = el('div');
+  const drawCard = () => {
+    card.replaceChildren(periodCard([...queue(), ...S.entries]));
+    // Lățimea barei se pune din script: politica de securitate nu permite style="..." în HTML.
+    card.querySelectorAll('[data-w]').forEach((i) => { i.style.width = i.dataset.w + '%'; });
+  };
+  drawCard();
   screen(
     header(S.cfg.app.name),
+    card,
     el('section', { class: 'noi' }, el('h2', { text: S.cfg.app.add_label || 'Adaugă' }), buttons),
     pending.length ? el('p', { class: 'atentie', text: `${pending.length} înregistrări așteaptă internetul ca să fie trimise.` }) : null,
     el('section', {}, el('h2', { text: 'Ultimele înregistrări' }), list),
@@ -306,9 +341,35 @@ async function showHome() {
       await sync();
       const r = await api('entries');
       S.entries = r.entries; storeSet('entries', r.entries);
-      if (S.view === 'home') { pending.length = 0; pending.push(...queue()); render(); }
+      if (S.view === 'home') { pending.length = 0; pending.push(...queue()); render(); drawCard(); }
     } catch (e) { handleError(e); }
   }
+}
+
+// Dictare: browserul transformă vorbirea în text. Pe server ajunge doar textul, nu sunetul.
+// O frază pe apăsare (continuous=false): pe Android, modul continuu dublează cuvintele.
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+function dictation(target) {
+  if (!SpeechRec) return el('p', { class: 'ajutor', text: 'Poți dicta și cu microfonul de pe tastatura telefonului.' });
+  let rec = null;
+  const btn = el('button', { type: 'button', class: 'dicteaza', text: '🎤 Dictează' });
+  const stop = () => { rec = null; btn.textContent = '🎤 Dictează'; btn.classList.remove('activ'); };
+  btn.addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SpeechRec();
+    rec.lang = 'ro-RO'; rec.continuous = false; rec.interimResults = true;
+    const base = target.value ? target.value.replace(/\s+$/, '') + ' ' : '';
+    const max = Number(target.getAttribute('maxlength')) || 5000;
+    rec.onresult = (e) => {
+      const said = [...e.results].map((r) => r[0].transcript).join(' ');
+      target.value = (base + said).slice(0, max);
+      target.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    rec.onerror = (e) => toast(e.error === 'not-allowed' ? 'Permite accesul la microfon ca să poți dicta.' : 'Dictarea s-a oprit. Apasă din nou ca să continui.');
+    rec.onend = stop;
+    try { rec.start(); btn.textContent = '■ Oprește'; btn.classList.add('activ'); } catch (err) { stop(); }
+  });
+  return el('div', { class: 'dictare' }, btn, el('small', { text: 'Se păstrează doar textul, pe care îl poți corecta.' }));
 }
 
 function fieldInput(f) {
@@ -321,11 +382,11 @@ function fieldInput(f) {
   switch (f.type) {
     case 'text': {
       const i = el('input', { id, maxlength: String(f.max_length || 500), placeholder: f.placeholder || '' });
-      wrap.append(label, help || '', i); get = () => i.value.trim(); break;
+      wrap.append(label, help || '', i, f.voice ? dictation(i) : ''); get = () => i.value.trim(); break;
     }
     case 'longtext': {
       const i = el('textarea', { id, rows: '4', maxlength: String(f.max_length || 5000), placeholder: f.placeholder || '' });
-      wrap.append(label, help || '', i); get = () => i.value.trim(); break;
+      wrap.append(label, help || '', i, f.voice ? dictation(i) : ''); get = () => i.value.trim(); break;
     }
     case 'number': {
       const i = el('input', { id, type: 'number', inputmode: 'decimal', min: f.min, max: f.max, step: f.step || 'any' });
@@ -400,6 +461,15 @@ function fieldInput(f) {
 function showForm(type) {
   S.view = 'form';
   const fields = type.fields.filter((f) => !f.hidden).map(fieldInput);
+  // show_if: un câmp apare doar când alt câmp are una dintre valorile date.
+  const byId = Object.fromEntries(fields.map((x) => [x.f.id, x]));
+  const visible = (x) => {
+    const c = x.f.show_if; if (!c) return true;
+    const src = byId[c.field]; if (!src || !visible(src)) return false;
+    const v = src.get(); const vals = Array.isArray(v) ? v : [v];
+    return vals.some((y) => (c.in || []).includes(y));
+  };
+  const refresh = () => fields.forEach((x) => { x.wrap.hidden = !visible(x); });
   const err = el('p', { class: 'eroare', role: 'alert' });
   const save = el('button', { text: type.save_label || 'Salvează' });
   screen(
@@ -411,7 +481,9 @@ function showForm(type) {
         err.textContent = '';
         root.querySelectorAll('.camp.lipsa').forEach((n) => n.classList.remove('lipsa'));
         const data = {}; const photos = {}; const missing = [];
-        for (const { f, wrap, get } of fields) {
+        for (const x of fields) {
+          const { f, wrap, get } = x;
+          if (!visible(x)) continue;
           const v = get();
           const empty = v === null || v === '' || (Array.isArray(v) && v.length === 0);
           if (empty && f.required) { missing.push(f.label); wrap.classList.add('lipsa'); }
@@ -427,6 +499,10 @@ function showForm(type) {
       },
     }, fields.map((x) => x.wrap), err, save),
   );
+  const form = root.querySelector('form.formular');
+  form.addEventListener('change', refresh);
+  form.addEventListener('input', refresh);
+  refresh();
 }
 
 function showMine() {

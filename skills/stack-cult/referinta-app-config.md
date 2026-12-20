@@ -24,6 +24,7 @@ Fișierul e public (interfața îl citește), deci nu pune în el nimic secret.
 | `name` | da | numele afișat în aplicație și în panou |
 | `intro` | nu | o frază pe ecranul de intrare |
 | `add_label` | nu | titlul secțiunii cu butoanele de adăugare (implicit „Adaugă”) |
+| `period` | nu | `{"start": "2026-12-22", "end": "2027-01-07"}`: perioada studiului. Ecranul principal arată „Ziua 3 din 17”, înainte de start „Jurnalul începe pe…”, după final „Perioada jurnalului s-a încheiat”. |
 
 ### auth.mode
 
@@ -48,16 +49,21 @@ Fișierul e public (interfața îl citește), deci nu pune în el nimic secret.
 | `label`, `icon`, `description` | cum apare butonul pe ecranul principal |
 | `intro` | text deasupra formularului |
 | `save_label`, `thanks` | textul butonului și mesajul după salvare |
+| `count_label` | `["masă", "mese"]`: cum se numără înregistrările în rezumatul de pe ecranul principal („Ai notat până acum: 1 masă, 3 notițe”) |
 | `fields[]` | câmpurile, în ordinea afișării |
 
 ### fields[]
 
-Chei comune: `id` (nu-l schimba după lansare), `label`, `type`, `required`, `help` (text mic sub etichetă), `hidden` (true = nu mai apare în formular, dar rămâne în export).
+Chei comune: `id` (nu-l schimba după lansare), `label`, `type`, `required`, `help` (text mic sub etichetă), `hidden` (true = nu mai apare în formular, dar rămâne în export), `show_if` (vezi mai jos).
+
+**Întrebări condiționate (`show_if`).** `"show_if": {"field": "vazut", "in": [1]}` face câmpul vizibil doar când câmpul `vazut`, aflat **mai sus** în același formular, are una dintre valorile din `in` (la `multi`: oricare dintre ele). Un câmp ascuns nu e cerut, chiar dacă are `required`, iar serverul ignoră orice răspuns trimis pentru el. Folosește-l pentru „Azi nimic” (restul întrebărilor dispar) sau pentru „Ce s-a schimbat?” doar dacă s-a schimbat ceva.
+
+**Dictare (`voice`).** `"voice": true` pe un câmp `text` sau `longtext` adaugă butonul „Dictează”: browserul transformă vorbirea în text, iar pe server ajunge doar textul, fără sunet. Funcționează în Chrome (Android, desktop) și în Safari pe iPhone; acolo unde nu e disponibilă, aplicația sugerează microfonul de pe tastatură. Transcrierea o face serviciul telefonului (Google sau Apple): spune asta în textul de consimțământ.
 
 | type | Chei în plus | Ce se salvează | În export |
 |---|---|---|---|
-| `text` | `max_length` (500), `placeholder` | text | text |
-| `longtext` | `max_length` (5000), `placeholder` | text | text (A5000) |
+| `text` | `max_length` (500), `placeholder`, `voice` | text | text |
+| `longtext` | `max_length` (5000), `placeholder`, `voice` | text | text (A5000) |
 | `number` | `min`, `max`, `step` | număr | numeric |
 | `scale` | `min` (1), `max` (5), `scale_labels` `{"1": "...", "5": "..."}` | întreg | numeric cu etichete |
 | `choice` | `options` `[{"value": 1, "label": "..."}]` | valoarea opțiunii | numeric cu etichete dacă valorile sunt întregi |

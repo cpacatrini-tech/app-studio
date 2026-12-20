@@ -133,6 +133,12 @@ s, r = api('entries', {'client_uuid': str(uuid.uuid4()), 'type': 'zi', 'data': {
 check('api: al doilea tip (multi, number, boolean)', s == 201, r)
 s, r = api('entries', {'client_uuid': str(uuid.uuid4()), 'type': 'moment', 'data': {'cand': '2026-12-09', 'ce': 'x', 'cu_cine': 1, 'foto': [999999]}}, tok)
 check('api: fotografia altcuiva refuzată', s == 400)
+s, r = api('entries', {'client_uuid': str(uuid.uuid4()), 'type': 'zi', 'data': {'data': '2026-12-10', 'a_fost_obisnuita': True, 'ce_a_fost_altfel': 'nu trebuia'}}, tok)
+s2, r2 = api('entries', {'client_uuid': str(uuid.uuid4()), 'type': 'zi', 'data': {'data': '2026-12-11', 'a_fost_obisnuita': False, 'ce_a_fost_altfel': 'am fost la bunici'}}, tok)
+s3, lst = api('entries', token=tok)
+zi = {e['data'].get('data'): e['data'] for e in lst.get('entries', []) if e['type'] == 'zi'}
+check('show_if: răspunsul la o întrebare ascunsă e ignorat', s == 201 and 'ce_a_fost_altfel' not in zi.get('2026-12-10', {'ce_a_fost_altfel': 1}))
+check('show_if: răspunsul la o întrebare vizibilă se păstrează', s2 == 201 and zi.get('2026-12-11', {}).get('ce_a_fost_altfel') == 'am fost la bunici')
 
 s, r = api('entries', token=tok)
 ents = r.get('entries', [])

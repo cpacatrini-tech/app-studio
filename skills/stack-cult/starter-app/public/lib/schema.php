@@ -30,6 +30,10 @@ function validate_entry(array $type, array $data): array
     foreach ($type['fields'] ?? [] as $field) {
         $id = $field['id'];
         $label = $field['label'] ?? $id;
+        // show_if: câmpul contează doar când condiția e îndeplinită; altfel răspunsul se ignoră.
+        if (!empty($field['show_if']) && !condition_met($field['show_if'], $clean)) {
+            continue;
+        }
         $v = $data[$id] ?? null;
         $empty = $v === null || $v === '' || $v === [];
         if ($empty) {
@@ -106,6 +110,21 @@ function validate_entry(array $type, array $data): array
     return [$clean, $errors];
 }
 
+/** show_if: {"field": "id", "in": [valori]}; câmpul sursă trebuie să fie înaintea celui condiționat. */
+function condition_met(array $cond, array $clean): bool
+{
+    $v = $clean[$cond['field'] ?? ''] ?? null;
+    if ($v === null) {
+        return false;
+    }
+    foreach ((array)$v as $x) {
+        if (in_array($x, $cond['in'] ?? [], true)) {
+            return true;
+        }
+    }
+    return false;
+}
+
 /** Verifică app.config.json; folosit în panoul de administrare și la teste. */
 function check_app_def(): array
 {
@@ -114,6 +133,13 @@ function check_app_def(): array
     foreach (['app', 'consent', 'entry_types'] as $k) {
         if (empty($def[$k])) {
             $problems[] = "Lipsește secțiunea „{$k}”.";
+        }
+    }
+    $period = $def['app']['period'] ?? null;
+    if ($period !== null) {
+        $ok = is_array($period) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $period['start'] ?? '') && preg_match('/^\d{4}-\d{2}-\d{2}$/', $period['end'] ?? '');
+        if (!$ok || $period['start'] > $period['end']) {
+            $problems[] = 'app.period trebuie să aibă start și end în forma AAAA-LL-ZZ, cu start înainte de end.';
         }
     }
     $seenTypes = [];
@@ -141,6 +167,15 @@ function check_app_def(): array
             }
             if (in_array($f['type'] ?? '', ['choice', 'multi'], true) && empty($f['options'])) {
                 $problems[] = "{$tid}.{$fid} nu are opțiuni.";
+            }
+            if (!empty($f['show_if'])) {
+                $src = $f['show_if']['field'] ?? '';
+                if (!isset($seen[$src]) || $src === $fid) {
+                    $problems[] = "{$tid}.{$fid}: show_if trimite la „{$src}”, care trebuie să fie un câmp de mai sus.";
+                }
+                if (empty($f['show_if']['in']) || !is_array($f['show_if']['in'])) {
+                    $problems[] = "{$tid}.{$fid}: show_if are nevoie de o listă „in”.";
+                }
             }
         }
     }
