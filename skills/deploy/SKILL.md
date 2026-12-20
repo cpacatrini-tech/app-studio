@@ -57,7 +57,7 @@ Push pe `main` (sau Actions → „Deploy pe serverul Cult” → Run workflow).
 
 ## Actualizări
 
-Orice push pe `main` publică din nou. Dacă ai adăugat migrații, rulează-le din panou imediat după. Dacă ai schimbat interfața, crește `VERSIUNE` în `sw.js`.
+Orice push pe `main` publică din nou. Până când `SERVER_DIR` și `TABLE_PREFIX` sunt setate ca variabile, workflow-ul e sărit, fără erori. Dacă ai adăugat migrații, rulează-le din panou imediat după. Dacă ai schimbat interfața, crește `VERSIUNE` în `sw.js`.
 
 ## Probleme frecvente
 

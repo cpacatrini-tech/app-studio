@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   deploy:
+    # Rulează doar după ce variabilele sunt setate în GitHub (Settings → Secrets and variables → Actions → Variables).
+    if: ${{ vars.SERVER_DIR != '' && vars.TABLE_PREFIX != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
