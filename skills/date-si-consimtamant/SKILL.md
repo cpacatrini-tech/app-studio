@@ -16,6 +16,7 @@ Nu ești jurist. Prezintă aceste reguli ca practică bună, nu ca aviz juridic.
 - **Fotografiile se recodează în telefon:** dispar datele EXIF, inclusiv locația GPS. Pe server stau într-un folder blocat din browser.
 - **Jurnalul de administrare** notează exporturile, ștergerile și codurile generate.
 - **IP-urile nu se stochează în clar:** limitarea de cereri folosește un hash.
+- **Dictarea (`voice`) nu stochează sunet**, doar textul corectat de participant. Transcrierea trece însă prin serviciul de dictare al telefonului (Google sau Apple): menționează asta în textul de informare.
 
 ## Ce decizi pentru fiecare aplicație
 
