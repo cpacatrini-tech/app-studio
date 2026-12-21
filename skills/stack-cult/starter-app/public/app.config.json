@@ -3,7 +3,11 @@
     "slug": "exemplu",
     "name": "Jurnal de exemplu",
     "intro": "O aplicație de probă: arată toate tipurile de câmpuri pe care le poate avea un formular.",
-    "add_label": "Ce vrei să notezi?"
+    "add_label": "Ce vrei să notezi?",
+    "period": {
+      "start": "2026-01-01",
+      "end": "2030-12-31"
+    }
   },
   "auth": {
     "mode": "code"
@@ -110,6 +114,11 @@
             {
               "value": "presa",
               "label": "Presă online"
+            },
+            {
+              "value": "nimic",
+              "label": "Nicăieri",
+              "exclusive": true
             }
           ]
         },
@@ -148,5 +157,38 @@
   ],
   "ai": {
     "enabled": false
+  },
+  "reminder": {
+    "time": "20:00",
+    "title": "Jurnalul de exemplu",
+    "text": "Două minute pentru jurnalul de azi.",
+    "button": "Pune un memento zilnic în calendar"
+  },
+  "profile": {
+    "title": "Profilul tău",
+    "subtitle": "Se construiește din ce notezi.",
+    "items": [
+      {
+        "kind": "count",
+        "type": "moment",
+        "label": "Momente notate"
+      },
+      {
+        "kind": "top",
+        "field": "moment.cu_cine",
+        "label": "Cu cine ai fost cel mai des"
+      },
+      {
+        "kind": "avg",
+        "field": "moment.stare",
+        "label": "Cum te-ai simțit, în medie"
+      },
+      {
+        "kind": "list",
+        "field": "moment.ce",
+        "label": "Ce ai notat",
+        "n": 5
+      }
+    ]
   }
 }

@@ -189,6 +189,13 @@ check('admin: formular fără CSRF refuzat', s == 400)
 s, r = api('nu-exista')
 check('api: rută necunoscută → 404', s == 404)
 
+# ---- Memento și configurația publică ----
+s, body, h = req('/api/index.php?r=reminder.ics')
+ics = body.decode()
+check('memento: fișier de calendar valid', s == 200 and 'text/calendar' in h.get('Content-Type', '') and 'RRULE:FREQ=DAILY' in ics and 'BEGIN:VALARM' in ics and '\r\n' in ics)
+s, cfg2 = api('config')
+check('config: profilul și mementoul sunt publice, fără secrete', s == 200 and cfg2.get('profile') and cfg2.get('reminder') and 'admin_password_hash' not in json.dumps(cfg2))
+
 failed = [n for n, ok in results if not ok]
 print(f'\n{len(results) - len(failed)}/{len(results)} verificări trecute.')
 sys.exit(1 if failed else 0)

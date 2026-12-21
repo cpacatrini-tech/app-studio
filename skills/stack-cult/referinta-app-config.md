@@ -26,6 +26,10 @@ Fișierul e public (interfața îl citește), deci nu pune în el nimic secret.
 | `add_label` | nu | titlul secțiunii cu butoanele de adăugare (implicit „Adaugă”) |
 | `period` | nu | `{"start": "2026-12-22", "end": "2027-01-07"}`: perioada studiului. Ecranul principal arată „Ziua 3 din 17”, înainte de start „Jurnalul începe pe…”, după final „Perioada jurnalului s-a încheiat”. |
 
+### auth
+
+`code_length` (6–16, implicit 12): lungimea codului de participant. 6 caractere (`K7Q-4MP`) sunt destule pentru studii mici, cu limita de încercări activă; pentru date sensibile sau sute de participanți, rămâi la 12.
+
 ### auth.mode
 
 - `code`: participantul primește un cod de 12 caractere generat din panou. Nu se colectează email. E varianta implicită pentru cercetare (minimizarea datelor).
@@ -52,9 +56,36 @@ Fișierul e public (interfața îl citește), deci nu pune în el nimic secret.
 | `count_label` | `["masă", "mese"]`: cum se numără înregistrările în rezumatul de pe ecranul principal („Ai notat până acum: 1 masă, 3 notițe”) |
 | `fields[]` | câmpurile, în ordinea afișării |
 
+### reminder (opțional, cere `app.period`)
+
+```json
+"reminder": {"time": "20:00", "title": "Jurnalul", "text": "Un minut pentru azi.", "button": "Pune un memento zilnic în calendar"}
+```
+
+Pe ecranul principal apare un buton care deschide un fișier de calendar (`api/index.php?r=reminder.ics`): un eveniment zilnic, cu alarmă, la ora dată (ora României), pe toată perioada studiului. Merge pe orice telefon, fără notificări push.
+
+### profile (opțional)
+
+Profilul participantului, calculat în telefon din propriile înregistrări (nimic nou nu pleacă spre server). Pe ecranul principal apare un card care îl deschide. Până la finalul perioadei arată `draft_text`, apoi `final_text`.
+
+```json
+"profile": {"title": "Profilul tău", "subtitle": "...", "draft_text": "...", "final_text": "...",
+  "items": [
+    {"kind": "count", "type": "masa", "label": "Mese descrise"},
+    {"kind": "top", "field": "masa.emotii", "label": "Emoțiile tale", "n": 5},
+    {"kind": "avg", "field": "seara.ziua", "label": "Cum au fost zilele"},
+    {"kind": "list", "field": "masa.localitate", "label": "Unde ai fost", "n": 10}]}
+```
+
+`top` merge pe `choice` și `multi` (bare cu cele mai dese valori), `avg` pe `scale` și `number`, `list` pe text (fără repetiții). Pentru adolescenți sau teme sensibile, nu pune în profil nimic care judecă (greutate, „sănătos”).
+
+### Tema aplicației
+
+`assets/theme.css` și `assets/theme.js` sunt goale în șablon și se încarcă după `app.css` și `app.js`. Acolo intră aspectul propriu al unei aplicații (culori, fonturi, animații), fără să atingi codul comun. `app.js` trimite evenimentul `app:saved` (cu `detail.type`) după fiecare salvare. Exemplu complet: tema de iarnă din `jurnal-sarbatori`. Animațiile se opresc sub `prefers-reduced-motion`.
+
 ### fields[]
 
-Chei comune: `id` (nu-l schimba după lansare), `label`, `type`, `required`, `help` (text mic sub etichetă), `hidden` (true = nu mai apare în formular, dar rămâne în export), `show_if` (vezi mai jos).
+Chei comune: `id` (nu-l schimba după lansare), `label`, `type`, `required`, `rows` (la `text` și `longtext`: câte rânduri are câmpul; `text` cu `rows` ≥ 2 devine zonă de text), `help` (text mic sub etichetă), `hidden` (true = nu mai apare în formular, dar rămâne în export), `show_if` (vezi mai jos).
 
 **Întrebări condiționate (`show_if`).** `"show_if": {"field": "vazut", "in": [1]}` face câmpul vizibil doar când câmpul `vazut`, aflat **mai sus** în același formular, are una dintre valorile din `in` (la `multi`: oricare dintre ele). Un câmp ascuns nu e cerut, chiar dacă are `required`, iar serverul ignoră orice răspuns trimis pentru el. Folosește-l pentru „Azi nimic” (restul întrebărilor dispar) sau pentru „Ce s-a schimbat?” doar dacă s-a schimbat ceva.
 
@@ -66,8 +97,8 @@ Chei comune: `id` (nu-l schimba după lansare), `label`, `type`, `required`, `he
 | `longtext` | `max_length` (5000), `placeholder`, `voice` | text | text (A5000) |
 | `number` | `min`, `max`, `step` | număr | numeric |
 | `scale` | `min` (1), `max` (5), `scale_labels` `{"1": "...", "5": "..."}` | întreg | numeric cu etichete |
-| `choice` | `options` `[{"value": 1, "label": "..."}]` | valoarea opțiunii | numeric cu etichete dacă valorile sunt întregi |
-| `multi` | `options` (valori text scurte sau întregi) | listă de valori | o variabilă 0/1 pentru fiecare opțiune (`camp_valoare`) |
+| `choice` | `options` `[{"value": 1, "label": "..."}]`, `default_by_date` `{"12-24": 1, "*": 8}` (propune o variantă după ziua de azi), `default_hint` | valoarea opțiunii | numeric cu etichete dacă valorile sunt întregi |
+| `multi` | `options` (valori text scurte sau întregi); o opțiune cu `"exclusive": true` (de ex. „Nimic”) le debifează pe celelalte | listă de valori | o variabilă 0/1 pentru fiecare opțiune (`camp_valoare`) |
 | `boolean` | — | true/false | 0/1 cu etichete Nu/Da |
 | `date` | `default_now` (true) | `YYYY-MM-DD` | text |
 | `datetime` | `default_now` (true) | ISO în UTC | text, convertit în ora României |

@@ -1,6 +1,6 @@
 {
   "name": "app-studio",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Construiește aplicații web pentru telefon pe serverul Cult Research (PHP 8.1 + MariaDB, cPanel): colectare de date cu consimțământ, unelte personale, analiză, dashboarduri și funcții AI, dintr-un șablon testat, cu deploy automat din GitHub.",
   "author": {
     "name": "Paul Acatrini"
