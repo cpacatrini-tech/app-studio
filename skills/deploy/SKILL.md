@@ -9,61 +9,54 @@ Serverul nu are SSH, așa că publicarea merge așa: push pe `main` → GitHub A
 
 **Parolele nu trec prin tine.** Utilizatorul le introduce direct în cPanel și în GitHub. Tu îi spui exact unde și ce nume să folosească.
 
-## Prima publicare: pașii utilizatorului
+## Ce există deja (configurat în decembrie 2026)
 
-Dă-i lista aceasta, completată cu slug-ul și prefixul aplicației.
+Infrastructura comună tuturor aplicațiilor e gata. **Nu o crea din nou.**
 
-### 1. În cPanel
+- baza de date `cultrelp_aicult`, cu utilizatorul `cultrelp_aicult` (toate aplicațiile o folosesc, fiecare cu prefixul ei de tabele);
+- contul FTP `deploy@cultresearch.ro` pe `ftp.cultresearch.ro`, cu rădăcina în `public_html/aicult` (vede doar aplicațiile);
+- prima aplicație publicată: `jurnal-sarbatori`, la `https://cultresearch.ro/aicult/sarbatori/`.
 
-1. **Baza de date** (o singură dată, pentru toate aplicațiile): „Manage My Databases” → creează baza (de exemplu `cultrelp_aicult`) și un utilizator cu parolă generată. Adaugă utilizatorul la bază cu „ALL PRIVILEGES”. Dacă baza există deja, se refolosește, cu prefix diferit pentru fiecare aplicație.
-2. **Folderul:** în File Manager, creează `public_html/aicult/<slug>/`.
-3. **Cont FTP** dedicat aplicațiilor: „FTP Accounts” → utilizator nou, cu directorul `public_html/aicult`. Contul vede doar acel folder, deci pentru fiecare aplicație `SERVER_DIR` devine `/<slug>/`. Notează serverul FTP afișat de cPanel (de regulă `ftp.cultresearch.ro`).
-4. **Emailul** (doar dacă aplicația folosește intrarea cu email): în „Email Deliverability”, verifică că SPF și DKIM sunt valide pentru `cultresearch.ro`. Altfel, codurile ajung în spam.
+## O aplicație nouă: ce faci tu și ce face utilizatorul
 
-### 2. În GitHub (repository-ul aplicației → Settings → Secrets and variables → Actions)
+1. **Tu**, în `.github/workflows/deploy.yml` al aplicației, la `env:`, completezi `TABLE_PREFIX` (de exemplu `jurnal_`) și `SERVER_DIR` (de exemplu `/jurnal/`, relativ la rădăcina contului FTP, cu `/` la final). Restul valorilor sunt deja cele bune. Nu sunt secrete, așa că pot sta în fișier.
+2. **Utilizatorul** adaugă în GitHub (repository → Settings → Secrets and variables → Actions → New repository secret) **4 secrete**:
 
-**Secrets:**
-
-| Nume | Valoare |
+| Secret | Valoare |
 |---|---|
-| `FTP_SERVER` | serverul FTP din cPanel |
-| `FTP_USERNAME`, `FTP_PASSWORD` | contul FTP de mai sus |
-| `DB_NAME`, `DB_USER`, `DB_PASSWORD` | baza de date de mai sus |
-| `APP_SECRET` | un șir aleatoriu de minimum 32 de caractere; **nu se mai schimbă** după lansare (ar invalida codurile participanților) |
-| `ADMIN_PASSWORD` | parola panoului, lungă |
-| `ANTHROPIC_API_KEY` | doar dacă aplicația folosește AI |
+| `FTP_PASSWORD` | parola contului `deploy@cultresearch.ro` (aceeași pentru toate aplicațiile) |
+| `DB_PASSWORD` | parola utilizatorului `cultrelp_aicult` (aceeași pentru toate aplicațiile) |
+| `ADMIN_PASSWORD` | parola panoului acestei aplicații |
+| `APP_SECRET` | minimum 16 caractere aleatorii, unic pentru aplicație; **nu se mai schimbă** după lansare (ar invalida codurile participanților) |
 
-**Variables:**
+   Opțional: `ANTHROPIC_API_KEY`, dacă aplicația folosește AI.
 
-| Nume | Exemplu |
-|---|---|
-| `TABLE_PREFIX` | `jurnal_` (litere mici, unic pentru fiecare aplicație) |
-| `SERVER_DIR` | `/jurnal/` (relativ la folderul contului FTP; trebuie să se termine cu `/`) |
-| `MAIL_FROM` | `no-reply@cultresearch.ro` (opțional) |
-| `AI_MODEL` | opțional |
+   Din sesiunea Claude **nu se pot seta secrete sau variabile GitHub**: proxy-ul blochează API-ul Actions pentru secrete. Nu încerca, dă-i direct lista. Pentru `APP_SECRET`, recomandă Password Generator din cPanel, la lungime maximă, ori 4–5 cuvinte la întâmplare legate prin cratime.
 
-Pentru `APP_SECRET`, generează tu un șir cu `openssl rand -hex 32` și spune-i să-l copieze o singură dată. Sau, mai bine, lasă-l să-l genereze singur, cu un generator de parole.
+3. Până nu există toate cele 4 secrete, workflow-ul se termină cu succes, fără să publice nimic, și lasă o notă: deci nu produce erori.
 
-### 3. Publicarea
+## Publicarea
 
-Push pe `main` (sau Actions → „Deploy pe serverul Cult” → Run workflow). Urmărește rularea cu `gh run watch` sau din pagina Actions.
+Push pe `main`. Urmărește rularea cu `gh run list -R <repo>` și `gh run view <id> --log-failed`. Comenzile de citire merg prin proxy.
 
-### 4. După prima publicare
+Dacă urcarea FTP dă „Timeout when trying to open data connection”, e o problemă trecătoare a serverului: workflow-ul reîncearcă singur o dată. Dacă eșuează și a doua oară, un commit gol (`git commit --allow-empty`) pornește din nou publicarea.
 
-1. Deschide `https://cultresearch.ro/aicult/<slug>/admin/`, intră și apasă „Aplică migrațiile”.
-2. Pe pagina „Bază de date”, verifică că totul e verde.
-3. Verifică în browser că aceste adrese dau **403 Forbidden**: `…/<slug>/config.php`, `…/<slug>/lib/db.php`, `…/<slug>/storage/`, `…/<slug>/migrations/001_init.sql`. Dacă vreuna se deschide, oprește-te: `.htaccess` nu e respectat și datele nu sunt protejate.
+## După prima publicare
+
+1. Utilizatorul deschide `https://cultresearch.ro/aicult/<slug>/admin/`, intră cu `ADMIN_PASSWORD` și apasă „Aplică migrațiile”.
+2. Pe pagina „Bază de date” totul trebuie să fie verde.
+3. Verifică cu WebFetch (din terminal, cultresearch.ro nu e accesibil) că `…/api/index.php?r=config` întoarce configurația și că `…/config.php`, `…/lib/db.php` și `…/migrations/001_init.sql` dau eroare de acces (4xx). Verificat pe 21 decembrie 2026: `.htaccess` e respectat pe acest server.
 4. Generează un cod de test, parcurge aplicația pe telefon, apoi șterge participantul de test din panou.
 
 ## Actualizări
 
-Orice push pe `main` publică din nou. Până când `SERVER_DIR` și `TABLE_PREFIX` sunt setate ca variabile, workflow-ul e sărit, fără erori. Dacă ai adăugat migrații, rulează-le din panou imediat după. Dacă ai schimbat interfața, crește `VERSIUNE` în `sw.js`.
+Orice push pe `main` publică din nou. Dacă ai adăugat migrații, rulează-le din panou imediat după. Dacă ai schimbat interfața, crește `VERSIUNE` în `sw.js`.
 
 ## Probleme frecvente
 
 | Simptom | Cauză probabilă |
 |---|---|
-| Workflow-ul cade la „Generează config.php” | lipsește un secret sau o variabilă: mesajul spune care |
+| Workflow-ul cade la „Generează config.php” | un secret e prea scurt sau greșit: mesajul spune care |
 | Cade la FTP, cu „timeout” sau „certificate” | serverul FTP greșit sau FTPS indisponibil: încearcă `protocol: ftp` doar ca test și spune-i utilizatorului că parola circulă necriptat |
 | Pagina albă sau „A apărut o eroare pe server” | vezi `error_log` din folderul aplicației (File Manager) sau „Errors” în cPanel |
 | `?` în loc de ș/ț | o tabelă creată fără utf8mb4 sau o conexiune fără `set_charset` |
