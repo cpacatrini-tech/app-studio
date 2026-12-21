@@ -196,6 +196,23 @@ check('memento: fișier de calendar valid', s == 200 and 'text/calendar' in h.ge
 s, cfg2 = api('config')
 check('config: profilul și mementoul sunt publice, fără secrete', s == 200 and cfg2.get('profile') and cfg2.get('reminder') and 'admin_password_hash' not in json.dumps(cfg2))
 
+# ---- Notificări push ----
+s, r = api('push/key')
+check('push: cheia publică VAPID (65 de octeți)', s == 200 and len(r.get('key', '')) == 87, r)
+s, tok3 = api('auth/code', {'code': codes[1].decode()})
+s, r = api('push/subscribe', {'endpoint': 'https://atacator.example.com/x', 'keys': {}}, tok3.get('token'))
+check('push: abonament către un server străin refuzat', s == 400)
+s, r = api('cron&key=gresit')
+check('cron: cheie greșită refuzată', s == 403)
+s, html, _ = req('/admin/index.php?p=notificari')
+m = re.search(rb'r=cron&amp;key=([a-f0-9]{24})', html)
+check('panou: comanda pentru Cron Jobs', s == 200 and m is not None)
+if m:
+    s, r = api('cron&key=' + m.group(1).decode())
+    check('cron: rulează cu cheia corectă', s == 200 and 'azi' in r and 'trimise' in r, r)
+s, body, _ = req('/storage/vapid.php')
+check('cheia privată nu se vede din browser', b'private' not in body)
+
 failed = [n for n, ok in results if not ok]
 print(f'\n{len(results) - len(failed)}/{len(results)} verificări trecute.')
 sys.exit(1 if failed else 0)

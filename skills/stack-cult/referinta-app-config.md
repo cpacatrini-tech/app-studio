@@ -64,6 +64,8 @@ Fișierul e public (interfața îl citește), deci nu pune în el nimic secret.
 
 Pe ecranul principal apare un buton care deschide un fișier de calendar (`api/index.php?r=reminder.ics`): un eveniment zilnic, cu alarmă, la ora dată (ora României), pe toată perioada studiului. Merge pe orice telefon, fără notificări push.
 
+**Notificări push** (`"push": true`, opțional `"contact": "email@…"` pentru semnătura VAPID). Pe ecranul principal apare butonul „Vreau un memento seara”. Mementoul pleacă o dată pe zi, după `time`, în perioada studiului, doar către cei cu acord activ care **n-au notat nimic în ziua respectivă**. Notificările nu au conținut (fără criptarea mesajului): telefonul primește semnalul, iar service worker-ul afișează `title` și `text`. Cheile VAPID se generează singure pe server, în `storage/vapid.php`, protejat de două ori. Trimiterea o face un Cron Job din cPanel, care apelează din oră în oră `api/index.php?r=cron&key=…`; comanda exactă apare în panou, la „Notificări”, unde există și un buton de test. Pe iPhone, notificările merg doar cu aplicația adăugată pe ecranul principal (iOS 16.4+); aplicația explică asta singură. Verificat pe serverul Cult (decembrie 2026): openssl cu prime256v1 există.
+
 ### profile (opțional)
 
 Profilul participantului, calculat în telefon din propriile înregistrări (nimic nou nu pleacă spre server). Pe ecranul principal apare un card care îl deschide. Până la finalul perioadei arată `draft_text`, apoi `final_text`.

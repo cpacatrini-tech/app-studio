@@ -46,11 +46,11 @@ starter-app/
 │   ├── manifest.webmanifest, sw.js
 │   └── .htaccess              ← HTTPS obligatoriu, fișiere protejate, antete de securitate
 ├── scripts/make-config.php    ← scrie config.php din GitHub Secrets, la deploy
-├── tests/smoke_test.py        ← 42 de verificări ale fluxului complet
+├── tests/smoke_test.py        ← 48 de verificări ale fluxului complet
 └── .github/workflows/deploy.yml
 ```
 
-Ce oferă deja, fără cod în plus: intrare cu cod de participant sau email, consimțământ versionat, formulare generate din configurație (10 tipuri de câmpuri, întrebări condiționate, dictare cu păstrarea doar a textului), perioada studiului cu ziua curentă pe ecranul principal, memento zilnic în calendarul telefonului, profilul participantului, temă proprie pe aplicație (`assets/theme.css`, `theme.js`), fotografii micșorate în telefon (fără date EXIF/GPS), lucru fără internet cu sincronizare ulterioară, ștergere și export de către participant, panou cu export CSV (UTF-8 cu BOM) și sintaxă SPSS cu etichete, jurnal al acțiunilor de administrare și, opțional, întrebări către Claude.
+Ce oferă deja, fără cod în plus: intrare cu cod de participant sau email, consimțământ versionat, formulare generate din configurație (10 tipuri de câmpuri, întrebări condiționate, dictare cu păstrarea doar a textului), perioada studiului cu ziua curentă pe ecranul principal, memento zilnic în calendarul telefonului și prin notificări push (cu Cron Jobs), profilul participantului, temă proprie pe aplicație (`assets/theme.css`, `theme.js`), fotografii micșorate în telefon (fără date EXIF/GPS), lucru fără internet cu sincronizare ulterioară, ștergere și export de către participant, panou cu export CSV (UTF-8 cu BOM) și sintaxă SPSS cu etichete, jurnal al acțiunilor de administrare și, opțional, întrebări către Claude.
 
 ## Pornirea unei aplicații noi
 

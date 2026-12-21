@@ -162,7 +162,8 @@
     "time": "20:00",
     "title": "Jurnalul de exemplu",
     "text": "Două minute pentru jurnalul de azi.",
-    "button": "Pune un memento zilnic în calendar"
+    "button": "Pune un memento zilnic în calendar",
+    "push": true
   },
   "profile": {
     "title": "Profilul tău",

@@ -47,6 +47,7 @@ Dacă urcarea FTP dă „Timeout when trying to open data connection”, e o pro
 2. Pe pagina „Bază de date” totul trebuie să fie verde.
 3. Verifică cu WebFetch (din terminal, cultresearch.ro nu e accesibil) că `…/api/index.php?r=config` întoarce configurația și că `…/config.php`, `…/lib/db.php` și `…/migrations/001_init.sql` dau eroare de acces (4xx). Verificat pe 21 decembrie 2026: `.htaccess` e respectat pe acest server.
 4. Generează un cod de test, parcurge aplicația pe telefon, apoi șterge participantul de test din panou.
+5. Dacă aplicația are notificări push (`reminder.push`): utilizatorul copiază comanda din panou, pagina „Notificări”, în cPanel → **Cron Jobs**, cu frecvența „Once Per Hour”. Un singur Cron Job pentru fiecare aplicație. Apoi pornește notificările pe telefonul lui și apasă „Trimite testul” în panou.
 
 ## Actualizări
 
