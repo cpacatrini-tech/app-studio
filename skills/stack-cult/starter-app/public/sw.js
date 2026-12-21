@@ -37,6 +37,7 @@ self.addEventListener('push', (e) => {
       const r = await fetch('api/index.php?r=config', { cache: 'no-store' });
       const c = await r.json();
       if (c.reminder) { title = c.reminder.title || title; body = c.reminder.text || body; }
+      if (c.app && c.app.badge && self.navigator.setAppBadge) self.navigator.setAppBadge().catch(() => {});
     } catch (err) { /* fără internet: textul de rezervă */ }
     await self.registration.showNotification(title, { body, icon: 'assets/icon-192.png', badge: 'assets/icon-192.png', tag: 'memento', renotify: false });
   })());

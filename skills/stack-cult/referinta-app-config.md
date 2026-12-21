@@ -139,3 +139,13 @@ Funcția apare doar dacă `enabled` e true și dacă există secretul `ANTHROPIC
 ### `app.home_recent`
 
 Implicit, prima pagină arată ultimele 30 de înregistrări. Cu `"home_recent": "today"` arată doar ce s-a notat azi, sub titlul „Ce ai notat azi”, iar secțiunea dispare când nu e nimic. Potrivit pentru jurnale zilnice, unde capitolele colorate spun deja ce s-a completat.
+
+### `app.badge`
+
+Cu `"badge": "remaining_today"`, iconița aplicației instalate primește o bulină cu numărul de capitole necompletate azi, iar mementoul de seară pune un punct pe iconiță. Funcționează pe iPhone (aplicație adăugată pe ecranul principal, cu notificări permise) și pe Windows/macOS; Android nu afișează bulina pentru aplicații web.
+
+### Scurtături pe iconiță
+
+În `manifest.webmanifest`, câmpul `shortcuts` cu adrese de forma `./#nou=<id_tip>` deschide direct formularul acelui tip (Android: apăsare lungă pe iconiță). Dacă participantul nu a dat încă acordul, formularul se deschide după acord.
+
+Widget-uri pe ecranul telefonului nu se pot face dintr-o aplicație web; progresul se arată pe prima pagină și prin bulină.
