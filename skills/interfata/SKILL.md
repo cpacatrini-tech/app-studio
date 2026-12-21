@@ -23,7 +23,9 @@ Aplicațiile se folosesc pe telefon, adesea cu o mână, în magazin, la masă s
 - fotografii din cameră, micșorate în telefon, cu previzualizare și ștergere;
 - coadă offline: înregistrarea se salvează în telefon și pleacă singură când revine internetul;
 - instalare pe ecranul principal (PWA): `manifest.webmanifest` + `sw.js`;
-- mesaje scurte (toast) după salvare;
+- mesaje scurte (toast) după salvare, cu numărul de înregistrări de acel tip („Ai notat până acum 3 mese”) dacă tipul are `count_label`;
+- capitolele cu înregistrări azi apar colorate pe ecranul principal, cu „✓ azi: n”;
+- în formular: bară de salvare mereu vizibilă jos, cu contorul „8 din 18 răspunse”, și ciornă păstrată automat dacă formularul e închis la jumătate (fără fotografii);
 - politică de securitate strictă (CSP): **fără `<script>` inline, fără `style="…"`, fără `onclick="…"` în HTML.** Totul trece prin `app.js` și `app.css`.
 
 ## Identitate vizuală
