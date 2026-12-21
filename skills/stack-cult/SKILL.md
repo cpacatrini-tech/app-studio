@@ -46,7 +46,7 @@ starter-app/
 │   ├── manifest.webmanifest, sw.js
 │   └── .htaccess              ← HTTPS obligatoriu, fișiere protejate, antete de securitate
 ├── scripts/make-config.php    ← scrie config.php din GitHub Secrets, la deploy
-├── tests/smoke_test.py        ← 40 de verificări ale fluxului complet
+├── tests/smoke_test.py        ← 42 de verificări ale fluxului complet
 └── .github/workflows/deploy.yml
 ```
 
