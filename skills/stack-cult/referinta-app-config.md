@@ -85,7 +85,7 @@ Profilul participantului, calculat în telefon din propriile înregistrări (nim
 
 ### Instalarea pe telefon
 
-Ecranul principal arată, până la instalare, un card „Pune aplicația pe ecranul telefonului”: pe Android, un buton care o instalează cu o atingere (evenimentul `beforeinstallprompt`); pe iPhone, pașii din Safari; în alte browsere, indicația din meniu. Dispare după instalare sau la „Nu acum”. Nu cere nicio configurare.
+Imediat după acord apare, o singură dată, ecranul „Încă un pas”, cu instalarea pe telefon și pornirea mementoului (dacă `reminder.push`). Pe iPhone mai apare o dată în aplicația instalată, unde notificările chiar funcționează. Ambele se pot schimba ulterior din „Datele mele”. Cardul de instalare arată: pe Android, un buton care o instalează cu o atingere (evenimentul `beforeinstallprompt`); pe iPhone, pașii din Safari; în alte browsere, indicația din meniu. Nu cere nicio configurare.
 
 ### Tema aplicației
 
