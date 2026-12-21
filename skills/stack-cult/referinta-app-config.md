@@ -135,3 +135,7 @@ Funcția apare doar dacă `enabled` e true și dacă există secretul `ANTHROPIC
 - Nu schimba `id`-urile câmpurilor, tipurilor sau valorile opțiunilor existente: datele vechi ar rămâne legate de numele vechi.
 - Dacă schimbi sensul unei întrebări, adaugă un câmp nou și marchează-l pe cel vechi cu `"hidden": true`. Așa nu amesteci două întrebări în aceeași variabilă, iar datele vechi rămân în export. Nu șterge câmpul din listă: ar dispărea din export.
 - Dacă schimbi textul consimțământului pe fond, crește `version`.
+
+### `app.home_recent`
+
+Implicit, prima pagină arată ultimele 30 de înregistrări. Cu `"home_recent": "today"` arată doar ce s-a notat azi, sub titlul „Ce ai notat azi”, iar secțiunea dispare când nu e nimic. Potrivit pentru jurnale zilnice, unde capitolele colorate spun deja ce s-a completat.
