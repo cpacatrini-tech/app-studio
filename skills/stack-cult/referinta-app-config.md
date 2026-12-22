@@ -166,3 +166,7 @@ Cu `app.home = "modern"` și `app.primary = "<id>"`: ziua din perioadă cu segme
 ### Revederea zilei (`review_today`)
 
 Un tip cu `"review_today": true` arată, deasupra întrebărilor, ce s-a notat azi (doar azi, fără nimic din zilele trecute). `form_title` schimbă titlul formularului.
+
+### Fotografii: cameră și galerie
+
+Un câmp `photo` are două butoane: „Fă o fotografie” (deschide direct camera) și „Alege din telefon” (galeria). Cu `"camera": false` rămâne doar galeria, de exemplu pentru capturi de ecran. `button` și `button_gallery` schimbă textele.
