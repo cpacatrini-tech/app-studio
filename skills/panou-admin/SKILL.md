@@ -58,3 +58,7 @@ Toate merg în `admin/index.php`, ca un `case` nou în `switch ($page)`, cu link
 ## Toate datele într-un singur fișier Excel
 
 La Export, „Toate datele, un singur fișier Excel” descarcă un .xlsx (fără biblioteci externe) cu o foaie „Participanți” (răspunsurile tipurilor `setup` și câte înregistrări are fiecare), câte o foaie pe capitol (cu etichete, nu coduri; scalele rămân numere) și o foaie „Texte”, un rând pe răspuns scris. Doar participanții cu acord activ.
+
+## Codurile participanților
+
+Codurile se păstrează de două ori: ca amprentă (pentru intrare) și criptate cu o cheie derivată din `app_secret` (migrarea 003), ca administratorul să le vadă oricând la „Participanți”. Fiecare cod are o stare: Liber, Dat (marcat de mână când îl trimiți) sau A intrat (automat, după prima intrare). Codurile libere se pot descărca în CSV; cele nefolosite se pot șterge. Codurile generate înainte de migrarea 003 nu se mai pot afișa.

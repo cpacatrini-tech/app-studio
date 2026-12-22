@@ -76,8 +76,10 @@ check('admin: app.config.json valid', 'app.config.json e în regulă'.encode() i
 
 s, html, _ = req('/admin/index.php?p=participanti')
 s, html, _ = req('/admin/index.php?p=participanti', form={'csrf': csrf_from(html), 'actiune': 'coduri', 'numar': '2', 'grup': 'test'})
-codes = re.findall(rb'<code>([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})</code>', html)
+codes = re.findall(rb'<code class="cod">([A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4})</code>', html)
 check('admin: 2 coduri generate', len(codes) == 2, html[:300])
+s, html2, _ = req('/admin/index.php?p=participanti')
+check('admin: codurile se văd și la o nouă deschidere', all(c in html2 for c in codes))
 code = codes[0].decode() if codes else ''
 
 # ---- Participantul ----
