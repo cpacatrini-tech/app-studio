@@ -44,3 +44,13 @@ Toate merg în `admin/index.php`, ca un `case` nou în `switch ($page)`, cu link
 - Orice export sau ștergere trece prin `admin_log()`.
 - Tot ce vine din baza de date se afișează prin `h()`.
 - Panoul nu se leagă din aplicația participanților și are `noindex`.
+
+## Pagina „Analiză” (fără AI)
+
+În panou, „Analiză” are cinci vederi, toate doar cu participanții care au acord activ:
+- **Completare**: participanți × zilele perioadei, cu numărul de înregistrări pe zi și pe tipuri; galben = fără nimic de 2 zile.
+- **Pe ocazii și răspunsuri**: distribuția fiecărei întrebări cu variante; un clic pe un răspuns (de exemplu „Crăciunul”) filtrează toate celelalte întrebări doar pe acele înregistrări.
+- **Fotografii**: galeria, cu participantul, data, ocazia și descrierea.
+- **Texte**: toate răspunsurile scrise, pe întrebări, cu cuvintele care se repetă.
+- **Un participant**: cronologia lui, zi cu zi.
+- **Exportul de texte** (CSV, un rând pe răspuns: participant, dată, oră, tip, ocazie, moment, întrebare, text) se importă în NVivo, MAXQDA sau Atlas.ti. Analiza cu AI se face pe export, în afara aplicației.
