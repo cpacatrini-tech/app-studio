@@ -54,3 +54,7 @@ Toate merg în `admin/index.php`, ca un `case` nou în `switch ($page)`, cu link
 - **Texte**: toate răspunsurile scrise, pe întrebări, cu cuvintele care se repetă.
 - **Un participant**: cronologia lui, zi cu zi.
 - **Exportul de texte** (CSV, un rând pe răspuns: participant, dată, oră, tip, ocazie, moment, întrebare, text) se importă în NVivo, MAXQDA sau Atlas.ti. Analiza cu AI se face pe export, în afara aplicației.
+
+## Toate datele într-un singur fișier Excel
+
+La Export, „Toate datele, un singur fișier Excel” descarcă un .xlsx (fără biblioteci externe) cu o foaie „Participanți” (răspunsurile tipurilor `setup` și câte înregistrări are fiecare), câte o foaie pe capitol (cu etichete, nu coduri; scalele rămân numere) și o foaie „Texte”, un rând pe răspuns scris. Doar participanții cu acord activ.
