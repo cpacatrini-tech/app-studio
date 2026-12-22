@@ -149,3 +149,20 @@ Cu `"badge": "remaining_today"`, iconița aplicației instalate primește o buli
 În `manifest.webmanifest`, câmpul `shortcuts` cu adrese de forma `./#nou=<id_tip>` deschide direct formularul acelui tip (Android: apăsare lungă pe iconiță). Dacă participantul nu a dat încă acordul, formularul se deschide după acord.
 
 Widget-uri pe ecranul telefonului nu se pot face dintr-o aplicație web; progresul se arată pe prima pagină și prin bulină.
+
+### Notare rapidă și completare pe părți (`sections`)
+
+Un tip de înregistrare cu `"sections": [{"id", "title", "hint", "fields": [...], "prefill_last": true}]` se notează întâi doar cu prima parte (de exemplu o fotografie și două întrebări), apoi se poate completa pe părți. Serverul primește completarea ca `update: true` pe același `client_uuid` și o acceptă doar în 36 de ore de la creare. Fiecare parte se deschide pe ecranul ei, dintr-o „hartă” care arată ce e bifat și un rezumat.
+- `prefill_last: true` propune răspunsurile ultimei înregistrări de același tip („Completezi la fel ca la cina de ieri?”).
+- `title_field` + `"art"` pe opțiuni dau titlul înregistrării („prânzul de azi”); `title_default` e rezerva.
+- Texte: `home_eyebrow`, `home_title`, `home_note`, `home_today`, `quick_title`, `quick_eyebrow`, `quick_intro`, `quick_continue`, `quick_save`, `quick_again`, `map_title`, `map_intro`, `map_note`.
+- `mirror`: fraze după salvare, din datele participantului: `[{"field": "unde", "text": "Cele mai multe mese au fost {label} ({n} din {total}).", "min": 2}]`; `mirror_first` și `mirror_count` (cu `{n}`) sunt rezervele.
+- Câmpurile obligatorii ar trebui să fie doar în prima parte.
+
+### Prima pagină `"home": "modern"`
+
+Cu `app.home = "modern"` și `app.primary = "<id>"`: ziua din perioadă cu segmente, un buton mare pentru tipul principal, înregistrările de azi ale lui (cu „Adaugă” dacă mai sunt părți), celelalte tipuri ca plăci (`short_label`), activitatea pe 7 zile și profilul cu un cerc (procentul zilelor cu cel puțin o înregistrare).
+
+### Revederea zilei (`review_today`)
+
+Un tip cu `"review_today": true` arată, deasupra întrebărilor, ce s-a notat azi (doar azi, fără nimic din zilele trecute). `form_title` schimbă titlul formularului.
