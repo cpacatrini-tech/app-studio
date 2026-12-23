@@ -170,3 +170,7 @@ Un tip cu `"review_today": true` arată, deasupra întrebărilor, ce s-a notat a
 ### Fotografii: cameră și galerie
 
 Un câmp `photo` are două butoane: „Fă o fotografie” (deschide direct camera) și „Alege din telefon” (galeria). Cu `"camera": false` rămâne doar galeria, de exemplu pentru capturi de ecran. `button` și `button_gallery` schimbă textele.
+
+### Mai multe notificări pe zi (`reminder.slots`)
+
+`"slots": [{"id": "pranz", "time": "13:00", "text": "…", "skip": "none"}, {"id": "seara", "time": "20:00", "text": "…", "skip": "type:seara"}]`. `skip`: `none` = tuturor, `any` = doar celor care n-au notat nimic azi, `type:<id>` = doar celor fără o înregistrare de acel tip azi. Fiecare pleacă o singură dată pe zi, în 3 ore de la ora ei (cron din oră în oră; tabela `push_sent`, migrarea 004). Telefonul alege textul după ora la care primește notificarea. `summary` e textul de sub butonul de pornire.
